@@ -13,6 +13,11 @@ has a tag but no published release (see the 1.2.1 entry).
 
 ## [Unreleased]
 
+Release target: **1.4.1**. Preparation retains the `-dev` suffix until the
+exact-version release commit is tagged. See the
+[release notes and checklist](docs/releases/1.4.1.md). Requires AiderDesk 0.88
+or newer (verified on 0.98); older hosts must be upgraded before updating broke.
+
 ### Added
 
 - The Context Press illustration was rebuilt around measured state instead of an abstract sheet stack: a light paper gauge with the real character count against `maxContextChars`, a horizontal bar whose teal head is the sealed share of the fill and whose blue rest is open to trimming, a dashed limit line with a scale derived from the configured limit, and a separate receipt card for the cumulative saving in money (labelled as an estimate with the model name; an unknown price reads "n/a" instead of a zero). The header states the percentage of the limit, "over limit" keeps the real percentage while the bar stops at the scale, and an unobserved context shows an empty dashed track reading "The first measured run fills this bar" instead of a guessed split. The drawing sits on the dialog's own paper surface, below 800px a compact block repeats the same numbers in DOM, and the new `contextShape` UI payload field still carries the split from one pre-transform observation.

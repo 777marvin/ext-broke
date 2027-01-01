@@ -18,23 +18,23 @@
 
 ## Current Focus
 
-**Release 1.4.0:**
+**Release 1.4.1** (currently `1.4.1-dev`):
 
-See the [release notes and upgrade guidance](releases/1.4.0.md) for
-compatibility and publication gates. Signed publication status is available
-on [GitHub Releases](https://github.com/777marvin/ext-broke/releases).
+See the [release notes and checklist](releases/1.4.1.md) for compatibility and
+publication gates. Signed publication status is available on
+[GitHub Releases](https://github.com/777marvin/ext-broke/releases).
 
-- Audit hardening: incomplete-index preservation, redirect refusal, process-safe
-  update ownership, verified partial flush, resumable migration and shared index
-  deadlines; see [verification and release boundaries](audit-remediation.md).
-- F6/F7 completion: live status dot, three-tier savings, guided setup
-- S8 (savemytoken migration): brevity directive + per-tool truncation
+- Context Press: measured illustration, Control and Statistics tabs, depth
+  choices mapped to the canonical presets
+- Recorded statistics with bounded ledger reads and honest scope reporting
+- Command Studio and maintenance deck plus per-tool truncation rules
+- S5/S6: Multi-agent MCP bridge (`mcp.ts`), CLI/hooks (`cli.ts`), installer and
+  agent skill (`docs/agents/SKILL.md`) for Claude Code, Antigravity, Codex, Cursor
+- AiderDesk 0.98 compatibility (`@aiderdesk/extensions` 0.48.0)
 
 **Proposed (no release date):**
 - F8: Internal benchmark methodology "that tells the truth"
 - F9: User-run measurement flow beyond `npm run bench`
-- S5/S6 (in 1.4.1-dev): Multi-agent MCP bridge (`mcp.ts`), CLI/hooks (`cli.ts`), and agent skill (`docs/agents/SKILL.md`) for Claude Code, Antigravity, Codex, and Cursor
-
 - S7: Subagent behavior investigation (hooks, stats attribution)
 
 ## Version Reality

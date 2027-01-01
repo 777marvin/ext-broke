@@ -1,7 +1,11 @@
 # Project Overview
 
-*Snapshot: release v1.4.0 (2026-10-29). Includes AiderDesk 0.88
-message-preparation support, F6 live status and savings breakdown, F7.1's
+*Snapshot: release v1.4.0 (2026-10-29). The next release target is 1.4.1
+(currently 1.4.1-dev); see the [release notes and checklist](releases/1.4.1.md).
+Development additions under Unreleased include Context Press (Control and
+Statistics tabs), recorded statistics, the command studio and maintenance deck,
+per-tool truncation rules and the multi-agent MCP/CLI bridge. Includes AiderDesk
+0.88 message-preparation support, F6 live status and savings breakdown, F7.1's
 everyday badge view, F7.2 guided setup and readiness, output brevity and audit
 hardening. See the [release notes and upgrade guidance](releases/1.4.0.md).
 Audit hardening has real-host headless and browser-fixture evidence; a complete
