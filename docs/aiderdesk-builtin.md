@@ -114,7 +114,7 @@ Recommended profile setup for token-heavy agentic work:
   hotovo-aider-desk\src\main\`).
 - `docs/aiderdesk-reference.md` (project notes, gathered 2026-08-07).
 
-## 7. What 0.83 - 0.88 changed for extensions (0.83-0.85 verified 2026-09-28, 0.86-0.87 verified 2026-10-12, 0.88 verified 2026-10-20)
+## 7. What 0.83 - 0.98 changed for extensions (0.83-0.85 verified 2026-09-28, 0.86-0.87 verified 2026-10-12, 0.88 verified 2026-10-20, 0.98 verified 2027-01-01)
 
 ### Unchanged, and it matters
 
@@ -149,7 +149,7 @@ Recommended profile setup for token-heavy agentic work:
 | 0.88 | `onApplyCacheControl` (message-preparation) | The frozen-prefix cache breakpoint (opt-in, Anthropic only): broke adds a `cache_control` marker at the last already-sent message; the host's tail marker is not removed. Cache-hit improvement is not guaranteed. |
 | 0.88 | `OptimizeMessagesEvent.originalMessages` semantics | BREAKING (host ADR "Message-preparation hook semantics amendment", 2026-10-15): it is now the transformation stage's output, not raw stored context. `lastCallUsage` reads the trailing message's usage, which the transform does not touch |
 
-### Message-preparation pipeline (0.88)
+### Message-preparation pipeline (0.88, unchanged at 0.98)
 
 `prepareMessagesForModel` dispatches, in order: `onTransformMessages`
 (`{ originalMessages, transformedMessages }`) -> `onOptimizeMessages`
@@ -161,6 +161,32 @@ also observes at `onTransformMessages` and annotates at `onApplyCacheControl`.
 The new hooks fire for the cloud summarizer's own `task.generateText` call too,
 so both handlers are reentrancy-guarded.
 
+Re-verified 2027-01-01 against the INSTALLED AiderDesk 0.98.0 bundle
+(`%LOCALAPPDATA%\Programs\aider-desk\resources\app.asar`, read with ripgrep):
+the bundle still documents this pipeline - `transformMessages` followed by
+`onTransformMessages`, `optimizeMessages` followed by `onOptimizeMessages`
+("receives transformation output as `originalMessages`"), cache annotation
+followed by `onApplyCacheControl`, and the gating note that all three hooks
+dispatch only when both `extensionManager` and `task` are supplied. Nothing
+about the floor semantics moved between 0.88 and 0.98.
+
+### What 0.91 -> 0.98 changed (compile target 0.41.0 -> 0.48.0)
+
+0.98 ships SDK 0.48.0, and broke compiles against it now. The SDK type diff
+`0.41.0 -> 0.48.0` (+226/-22 in `extensions.d.ts`) is ADDITIVE for everything
+broke consumes: `UIControlProps` gained only `openFileInEditor?`, the placement
+list only `workspace-section`, and every hook and context method this extension
+uses keeps its signature. Verified against the v0.98.0 host source
+(commit `422e3e6`): Button, Checkbox, Input, Select and Tooltip keep the shapes
+vendored in `scripts/host-ui-contract.d.ts`.
+
+| Release | Capability | Use in broke |
+|---|---|---|
+| 0.98 (SDK 0.48) | `UIControlProps.openFileInEditor?`, placement `workspace-section` | No action: additive, neither is consumed |
+| 0.98 (SDK 0.48) | `TaskContext.getTaskDataDir()` (task data dir, worktree-independent) | No action: broke keeps runtime state in `~/.aider-desk/extensions/.broke-data/v1`, not in the task dir |
+| 0.98 (SDK 0.48) | `TaskStateDefinition` / `getTaskStates`, `SkillLocation "mcp"`, execution engines, `context.requestInput()`, `Extension.onBashExecution`, `McpServerScope`, `MessageStyle`, `MessageViewMode.Zen`, `UpdatedFile.isDeleted`, `Worktree.userRenamed`, three new providers | No action: broke registers no task states, modes, providers or execution engines and reads none of these fields |
+| 0.98 (SDK 0.48) | BREAKING, but unconsumed: `PromptFinishedEvent.responses` -> `messages`, `AgentStepFinishedEvent.stepResult` now optional, `HotkeyConfig` `cycleNextProject`/`cyclePrevProject` -> `cycleNextTask`/`cyclePrevTask`, `SettingsData.telemetryInformed` removed, `ExtensionsConfig.repositories` -> `customRepositories`, `ProviderDefinition` split into `BaseProviderDefinition` plus a union | No action: broke implements none of `onPromptFinished`, `onAgentStepFinished`, hotkeys, `SettingsData` or provider definitions - it reads AiderDesk settings only through the host API, never `ExtensionsConfig` |
+
 ### Version-floor evidence, and a trap
 
 | Host tag | SDK version in the repo | `getUpdatedFileDiff` in the HOST SOURCE | in the PUBLISHED tarball |
@@ -170,7 +196,16 @@ so both handlers are reentrancy-guarded.
 | v0.85.0 | 0.35.0 | yes | yes (first in 0.34.0) |
 | v0.86.0 | 0.36.0 | yes | yes |
 | v0.87.0 | 0.37.0 | yes | yes |
-| v0.88.0 | 0.38.0 | yes | yes |
+| v0.88.0 | 0.38.0 (tag `package.json` reads 0.37.0) | yes | yes |
+| v0.92.0 | 0.42.0 | yes | yes |
+| v0.98.0 | 0.48.0 | yes | yes |
+
+The v0.98.0 row is read from the tag's own `packages/extensions/package.json`.
+The v0.88.0 footnote is an open discrepancy: that tag's
+`packages/extensions/package.json` reads 0.37.0 - the same number as the
+v0.87.0 row - so 0.38.0 is not what the `v0.88.0` tag carries. The floor
+argument does not depend on it: the evidence is the message-preparation
+dispatch in the host bundle, not the SDK number.
 
 The published SDK and the host source disagree: npm's 0.33.0 does not
 contain a method the v0.84.0 source already has. **Prove an API's runtime

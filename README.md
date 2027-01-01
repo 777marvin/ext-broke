@@ -212,7 +212,7 @@ cd ~/.aider-desk/extensions/broke && npm install   # zod only
 **Windows:** `~/.aider-desk` is `%USERPROFILE%\.aider-desk`. Run `.\scripts\deploy.ps1 -Category extensions -Name broke -InstallDeps` for atomic install with rollback support.
 
 **Requirements:**
-- AiderDesk ≥ 0.88, Node.js ≥ 22
+- AiderDesk ≥ 0.88 (verified on 0.98), Node.js ≥ 22
 - Optional: [Ollama](https://ollama.com) running (`ollama pull qwen2.5-coder:3b`) for local summarization
 
 **Updating:** Ask broke itself — no script, no clone:
