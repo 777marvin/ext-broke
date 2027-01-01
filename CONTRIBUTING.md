@@ -112,6 +112,33 @@ is restored on failure), and never copies `.git`, `node_modules`, `.env*`,
 `*.pem`/`*.key`/`*.p12`/`*.pfx`/`*.log`, `.aider*` or `stats.jsonl` - at any
 depth (nested files are filtered too). Roll back with `-FromTag <previous-tag>`.
 
+### If the installed folder has a different name
+
+The host loads whatever folder it finds, not the name this repo expects. When
+an install still sits under an old folder name - `ext-broke` from before the
+repo folder was renamed to `broke` - two things break at once: `deploy.ps1`
+targets `extensions/broke` and would create a SECOND copy of the same
+extension, and AiderDesk's `extensions.disabled` list may still carry an entry
+for the documented path.
+
+Quit AiderDesk first: the running host keeps the extension folder as a working
+directory, so Windows refuses the rename (`Der Prozess kann nicht auf die Datei
+zugreifen, da sie bereits von einem anderen Prozess verwendet wird`) even
+though the files inside stay writable - which is why a plain copy over the old
+folder works as a stopgap.
+
+1. Quit AiderDesk.
+2. `Rename-Item "$env:USERPROFILE\.aider-desk\extensions\ext-broke" broke`
+3. Remove the stale entry from `%APPDATA%\aider-desk\config.json` under
+   `extensions.disabled`. This step matters: the entry names the TARGET path
+   (`...\extensions\broke\index.ts`), which points at nothing while the folder
+   is still called `ext-broke` - and silently disables broke the moment the
+   folder is renamed.
+4. Start AiderDesk, then deploy as usual:
+   `.\scripts\deploy.ps1 -Category extensions -Name broke -InstallDeps`
+5. Verify in `%APPDATA%\aider-desk\logs\combined-*.log`: `Broke loaded` and
+   `Loaded and initialized extension: Broke`.
+
 ## Code of conduct
 
 Be constructive. This is a hobby-scale project; maintainers respond as
