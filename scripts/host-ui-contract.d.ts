@@ -22,7 +22,8 @@
  * @aiderdesk/extensions 0.33.0 (checked against these hotovo/aider-desk source
  * commits), and re-verified against @aiderdesk/extensions 0.35.0,
  * @aiderdesk/extensions 0.37.0, @aiderdesk/extensions 0.38.0,
- * @aiderdesk/extensions 0.39.0 and @aiderdesk/extensions 0.41.0:
+ * @aiderdesk/extensions 0.39.0, @aiderdesk/extensions 0.41.0 and
+ * @aiderdesk/extensions 0.48.0:
  * - 0.32.1: d671c96a5b744d1215b4b9f2938f3bfa171802ea
  * - 0.33.0: ef09179b705eed5acb04b313c9acc5e39e7314f4
  * 0.35.0 was verified against a HOST SOURCE CHECKOUT, AiderDesk v0.85.0 at
@@ -61,6 +62,39 @@
  * checkout was available at verification time). The type diff between 0.38.0
  * and 0.39.0 shows only additive changes (new runtime deps, no consumed UI
  * prop shape moved) – typecheck and all UI validation tests pass cleanly.
+ * 0.48.0 is the SDK that ships with AiderDesk v0.98.0 and is now the compile
+ * target. Re-verified against the HOST SOURCE CHECKOUT, AiderDesk v0.98.0 at
+ * commit 422e3e622b1ab3d09fbfd441ea6b571547e26f1f:
+ * - Button: props are `Omit<ButtonHTMLAttributes, 'children' | 'color' |
+ *   'onClick'>` plus `children: ReactNode`, `onClick?`, `variant?`, `color?`,
+ *   `size?`, `title?`, `tooltip?` - unchanged since the 0.35.0 pass;
+ * - Checkbox: `label?: ReactNode` (the host relaxed `label` to optional and
+ *   ReactNode; the vendored required `string` is the stricter shape and still
+ *   holds for every call site here), `checked`, `onChange(checked: boolean)`;
+ * - Input: unchanged (`Omit<InputHTMLAttributes, 'size'>` + `wrapperClassName?`,
+ *   `label?: ReactNode`, `size?`), so `type`, `min`, `max`, `defaultValue`,
+ *   `onBlur`, `onKeyDown` and `onChange` still come from the native input
+ *   attributes;
+ * - Select: `label?: ReactNode`, `options?: Option[]` with `Option = { label:
+ *   ReactNode; value: string; style? }` (a `string` label is assignable), plus
+ *   the additive `notFoundLabel?`, `placement?`, `size?`, `disabled?`;
+ * - Tooltip: `content: ReactNode`, `children: ReactNode` plus `side?`,
+ *   `align?`, `delayDuration?`, `maxWidth?` - unchanged since the 0.37.0 pass.
+ * The @aiderdesk/extensions type diff 0.41.0 -> 0.48.0 is additive for
+ * everything broke consumes: `UIControlProps` gained only an optional
+ * `openFileInEditor?`, `UIComponentPlacement` only `workspace-section`, and the
+ * hooks and context methods this extension uses (onOptimizeMessages,
+ * onTransformMessages, onApplyCacheControl, onTaskInitialized, onToolCalled,
+ * onToolFinished, onPromptTemplate, onAfterCommit, TaskContext,
+ * ExtensionContext) keep their signatures. Breaking SDK changes in that range
+ * (PromptFinishedEvent.responses -> messages, AgentStepFinishedEvent stepResult
+ * becoming optional, HotkeyConfig cycleNextProject/cyclePrevProject ->
+ * cycleNextTask/cyclePrevTask, SettingsData.telemetryInformed removed,
+ * ExtensionsConfig.repositories -> customRepositories, ProviderDefinition split
+ * into BaseProviderDefinition + union) touch nothing broke implements.
+ * No consumed UI prop shape moved, so the vendored shapes below are unchanged.
+ * The 0.88 runtime floor stays (it is feature-based: the message-preparation
+ * hooks), while the compile surface is 0.98.
  * The 0.84-0.87 degrade note below is historic: at the 0.88 floor every
  * supported host carries the 'task-message-bar-menu' placement (0.85+).
  * So the shapes below are current: only the version reference was stale.
