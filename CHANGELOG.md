@@ -17,6 +17,10 @@ install.
 
 ## [Unreleased]
 
+### Fixed
+
+- `/broke update` no longer fails when the in-place swap meets an entry the OS keeps pinned and the new release does not ship. A directory left in the installation (seen live on Windows against v1.4.2: a `coverage/` folder) made `replaceInstallationInPlace` throw `cannot stage '<entry>' for replacement` and rolled the whole update back, so the only way forward was deleting it by hand. Such an entry now stays in place and is reported through the update result's warnings; the payload is still applied completely and entries the payload *does* carry keep the snapshot-and-merge path, where a rename failure plus a failed snapshot copy still fails closed with a complete rollback. The snapshot copy now goes through the injectable `SwapIo.copyRaw` like every other write, so the fail-closed branch is actually testable.
+
 ### Changed
 
 - The release workflow builds the GitHub release body from the tagged tree - the `## Release notes` section of `docs/releases/<version>.md`, else the matching `## [<version>]` CHANGELOG section - instead of `gh release create --generate-notes`, whose "Full Changelog" line compares against the previous git *tag*. That is how 1.4.2 shipped with an empty body pointing at the unpublished v1.4.1. The compare range now starts at the newest **published** release, relative documentation links are rewritten to tag-pinned GitHub URLs, a replay refreshes the notes via `gh release edit`, and a release with no notes fails the job instead of publishing an empty body. The generator is trusted main code (`scripts/release-notes.mjs`) reading the tag's data; `tests/release-notes.test.ts` pins the extraction, the fallback, the link rewriting and the published-tag selection.

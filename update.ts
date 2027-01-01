@@ -811,13 +811,17 @@ export function swapInstallDirectory(installDir: string, payloadDir: string, tag
  * that block renames - and the entry stays in place, with the payload copy
  * merging over it. Full-replacement semantics are preserved by pruning
  * everything inside merged directories that the payload no longer has.
+ * A pinned entry the payload does NOT carry (coverage output, an ignore
+ * folder the host keeps open) is left in place and returned, so it neither
+ * aborts the update nor hides behind a silent success - v1.4.2 failed this
+ * way on Windows until the folder was deleted by hand.
  *
  * Every phase rolls back completely on failure - a transient lock during
  * staging used to abort this mid-loop and leave the installation truncated
  * (leading-alphabetical slice stranded in the backup), which is exactly the
  * "broke does not load after update" corruption class.
  */
-export function replaceInstallationInPlace(installDir: string, payloadDir: string, tag: string, io: SwapIo = {}): void {
+export function replaceInstallationInPlace(installDir: string, payloadDir: string, tag: string, io: SwapIo = {}): string[] {
   const doRename = io.rename ?? renameWithRetry;
   const doCopy = io.copyRaw ?? ((from, to) => cpSync(from, to, { recursive: true }));
   const backup = `${installDir}.old`;
@@ -826,6 +830,8 @@ export function replaceInstallationInPlace(installDir: string, payloadDir: strin
   const movedOut: string[] = [];
   /** Could not be moved; secured by copy and merged over instead. */
   const mergedNames: string[] = [];
+  /** Pinned entries the payload does not carry - left in place and reported. */
+  const leftovers: string[] = [];
 
   /** Move everything staged in the backup back; returns names that failed. */
   const restoreFromBackup = (): string[] => {
@@ -864,17 +870,17 @@ export function replaceInstallationInPlace(installDir: string, payloadDir: strin
       continue;
     } catch (moveErr) {
       if (!existsSync(join(payloadDir, entry))) {
-        const failures = restoreFromBackup();
-        if (failures.length === 0) rmSync(backup, { recursive: true, force: true });
-        throw new Error(
-          `cannot stage '${entry}' for replacement (${reasonOf(moveErr)})` +
-            (failures.length > 0
-              ? `; ROLLBACK INCOMPLETE: ${failures.length} entr(y|ies) remain in ${backup} - move them back manually`
-              : '; previous installation is intact'),
-        );
+        // The payload does not carry this name, so there is nothing to merge
+        // over: an entry the OS keeps pinned here (a locked directory, e.g. a
+        // coverage output or an ignore folder the host has open) would have
+        // blocked every update until the user deleted it by hand. Leave it in
+        // place and report it instead - the payload itself is still applied
+        // completely, only this extra name survives.
+        leftovers.push(entry);
+        continue;
       }
       try {
-        cpSync(join(installDir, entry), join(backup, entry), { recursive: true });
+        doCopy(join(installDir, entry), join(backup, entry));
       } catch (snapshotErr) {
         const failures = restoreFromBackup();
         if (failures.length === 0) rmSync(backup, { recursive: true, force: true });
@@ -938,6 +944,7 @@ export function replaceInstallationInPlace(installDir: string, payloadDir: strin
   // BRK-004: a backup flagged with KEEP_BACKUP_MARKER is renamed aside
   // instead of deleted - it may still hold un-evacuated user data.
   dropOrKeepBackup(backup);
+  return leftovers;
 }
 
 // ---------------------------------------------------------------------------
@@ -1145,7 +1152,12 @@ export async function runUpdate(
       const swapped = swapInstallDirectory(installDir, payload, targetTag);
       if (swapped === 'blocked') {
         hooks.progress?.('directory is pinned by another handle - replacing files in place...');
-        replaceInstallationInPlace(installDir, payload, targetTag);
+        const leftovers = replaceInstallationInPlace(installDir, payload, targetTag);
+        if (leftovers.length > 0) {
+          warnings.push(
+            `left in place (locked, and not part of ${targetTag}): ${leftovers.slice().sort().join(', ')} - delete them manually if they are not needed`,
+          );
+        }
       }
       // The installation is updated at this point - reopening host resources
       // afterwards is best effort and must never flip the result to "failed".

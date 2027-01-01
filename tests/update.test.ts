@@ -19,7 +19,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import {
   compareSemver,
   mapUpdateFailure,
@@ -443,7 +443,7 @@ describe('swapInstallDirectory / replaceInstallationInPlace', () => {
     assert.equal(readFileSync(join(install, '.deployed-version'), 'utf-8').trim(), 'v8.8.8');
   });
 
-  it('rolls back completely when staging hits an unmovable entry', () => {
+  it('rolls back completely when staging hits an unmovable payload entry it cannot snapshot', () => {
     const install = join(tmp, `lockmove-${Math.random().toString(36).slice(2)}`);
     mkdirSync(install);
     for (const name of ['a-old.txt', 'b-old.txt', 'c-old.txt']) {
@@ -452,10 +452,13 @@ describe('swapInstallDirectory / replaceInstallationInPlace', () => {
     const payload = join(tmp, `lockmove-payload-${Math.random().toString(36).slice(2)}`);
     mkdirSync(payload);
     writeFileSync(join(payload, 'new.txt'), 'new');
+    writeFileSync(join(payload, 'b-old.txt'), 'new b'); // payload covers it -> merge path
 
     // The historical corruption: entry #2 cannot be renamed (transient lock)
     // and the old code aborted mid-loop, stranding the leading entries in the
-    // backup. The hardened version must put everything back.
+    // backup. The hardened version must put everything back. The payload DOES
+    // carry b-old.txt, so the rename failure falls back to a snapshot copy -
+    // and that copy failing too is the hard, fail-closed case.
     let calls = 0;
     assert.throws(
       () =>
@@ -465,14 +468,47 @@ describe('swapInstallDirectory / replaceInstallationInPlace', () => {
             if (calls === 2) throw new Error('EPERM: locked by another process');
             renameSync(from, to);
           },
+          copyRaw: (from, to) => {
+            if (basename(from) === 'b-old.txt' && from.startsWith(install)) throw new Error('EPERM: still locked');
+            cpSync(from, to, { recursive: true });
+          },
         }),
-        /cannot stage 'b-old\.txt'.*previous installation is intact/s,
+        /cannot stage 'b-old\.txt'.*cannot snapshot it either.*previous installation is intact/s,
     );
     for (const name of ['a-old.txt', 'b-old.txt', 'c-old.txt']) {
       assert.equal(readFileSync(join(install, name), 'utf-8'), 'old', name);
     }
     assert.equal(existsSync(join(install, 'new.txt')), false); // nothing copied
     assert.equal(existsSync(`${install}.old`), false); // backup fully folded back
+  });
+
+  it('leaves a pinned entry the payload does not carry in place instead of failing the update', () => {
+    const install = join(tmp, `pinned-${Math.random().toString(36).slice(2)}`);
+    mkdirSync(install);
+    writeFileSync(join(install, 'a-old.txt'), 'old');
+    mkdirSync(join(install, 'coverage'));
+    writeFileSync(join(install, 'coverage', 'report.json'), '{}');
+    const payload = join(tmp, `pinned-payload-${Math.random().toString(36).slice(2)}`);
+    mkdirSync(payload);
+    writeFileSync(join(payload, 'new.txt'), 'new');
+
+    // v1.4.2 on Windows: a coverage/ folder the OS kept pinned aborted the
+    // whole in-place swap, so `/broke update` failed until it was deleted by
+    // hand. A pinned extra the payload does not ship is now left in place and
+    // reported - the payload is still applied completely.
+    const leftovers = replaceInstallationInPlace(install, payload, 'v7.7.7', {
+      rename: (from, to) => {
+        if (basename(from) === 'coverage') throw new Error('EPERM: pinned by another handle');
+        renameSync(from, to);
+      },
+    });
+
+    assert.deepEqual(leftovers, ['coverage']);
+    assert.equal(existsSync(join(install, 'a-old.txt')), false, 'entries the payload drops are still removed');
+    assert.equal(existsSync(join(install, 'new.txt')), true);
+    assert.equal(readFileSync(join(install, 'coverage', 'report.json'), 'utf-8'), '{}');
+    assert.equal(readFileSync(join(install, '.deployed-version'), 'utf-8').trim(), 'v7.7.7');
+    assert.equal(existsSync(`${install}.old`), false);
   });
 
   it('detects an incomplete in-place copy and restores the previous installation', () => {
