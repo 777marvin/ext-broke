@@ -11,12 +11,11 @@ never published as GitHub releases, so `/broke update` cannot deliver
 them. Most later versions have both a tag and a published release; v1.2.1
 has a tag but no published release (see the 1.2.1 entry).
 
-## [Unreleased]
+## [1.4.1] - 2027-01-01
 
-Release target: **1.4.1**. Preparation retains the `-dev` suffix until the
-exact-version release commit is tagged. See the
-[release notes and checklist](docs/releases/1.4.1.md). Requires AiderDesk 0.88
-or newer (verified on 0.98); older hosts must be upgraded before updating broke.
+Requires **AiderDesk 0.88 or newer** (verified on 0.98.0); upgrade older hosts
+before updating broke. See the
+[release notes and upgrade guidance](docs/releases/1.4.1.md).
 
 ### Added
 

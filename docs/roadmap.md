@@ -14,11 +14,13 @@
 | F6 | Live Status & Savings Breakdown | 1.4.0 | Three-tier honest savings: measured, provider-reported, modeled |
 | F7.1 | Everyday Badge View | 1.4.0 | Plain-language state, Safe/Balanced/Maximum choices |
 | F7.2 | Guided Setup & Readiness | 1.4.0 | One-click setup check with Ollama/backend verification |
-| S8 | Output Brevity Directive | 1.4.0 | `brevity.ts` — reduce assistant verbosity while keeping code intact |
+| S8 | Output Brevity Directive | 1.4.0 | `brevity.ts` - reduce assistant verbosity while keeping code intact |
+| S5 | Multi-agent MCP bridge | 1.4.1 | `agent-core.ts` + `mcp.ts`: `broke_search`, `broke_slice`, `broke_diff`, `broke_compress`, allowlisted `broke_check`, `broke_status` over stdio JSON-RPC 2.0 |
+| S6 | CLI, hook bridge and installer | 1.4.1 | `cli.ts` + `agent-install.ts` + zero-build `scripts/broke-runner.cjs` bootstrap for Claude Code, Antigravity, Codex and Cursor |
 
 ## Current Focus
 
-**Release 1.4.1** (currently `1.4.1-dev`):
+**Release 1.4.1** (shipped 2027-01-01):
 
 See the [release notes and checklist](releases/1.4.1.md) for compatibility and
 publication gates. Signed publication status is available on

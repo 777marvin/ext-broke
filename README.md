@@ -195,7 +195,7 @@ Full configuration reference: see [docs/features.md](docs/features.md) and the g
 
 ## Status
 
-broke is in active development. The next release target is **1.4.1**, with Context Press (Control and Statistics tabs), recorded statistics, the command studio and maintenance deck, per-tool truncation rules, and the multi-agent MCP/CLI bridge for Claude Code, Antigravity, Codex and Cursor. See the [release notes and checklist](docs/releases/1.4.1.md); these changes remain Unreleased until publication. Signed publication status is shown on [GitHub Releases](https://github.com/777marvin/ext-broke/releases), and the [roadmap](docs/roadmap.md) tracks future candidates, which have no assigned release date.
+broke **1.4.1** includes Context Press (Control and Statistics tabs), recorded statistics, the command studio and maintenance deck, per-tool truncation rules, and the multi-agent MCP/CLI bridge for Claude Code, Antigravity, Codex and Cursor. Requires **AiderDesk 0.88 or newer** (verified on 0.98). See the [release notes and upgrade guidance](docs/releases/1.4.1.md); signed publication status is shown on [GitHub Releases](https://github.com/777marvin/ext-broke/releases). The [roadmap](docs/roadmap.md) tracks future candidates, which have no assigned release date.
 
 ---
 
