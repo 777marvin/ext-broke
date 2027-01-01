@@ -1,9 +1,9 @@
 # Project Overview
 
-*Snapshot: release v1.4.1 (2027-01-01). Adds Context Press (Control and
+*Snapshot: release v1.4.2 (2027-01-01). Adds Context Press (Control and
 Statistics tabs), recorded statistics, the command studio and maintenance deck,
 per-tool truncation rules and the multi-agent MCP/CLI bridge. See the
-[release notes and upgrade guidance](releases/1.4.1.md). Includes AiderDesk
+[release notes and upgrade guidance](releases/1.4.2.md). Includes AiderDesk
 0.88 message-preparation support (verified on 0.98.0), F6 live status and
 savings breakdown, F7.1's everyday badge view, F7.2 guided setup and readiness,
 output brevity and audit hardening.

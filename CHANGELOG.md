@@ -9,13 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 They predate the tag-and-sign release process, carry no git tag, and were
 never published as GitHub releases, so `/broke update` cannot deliver
 them. Most later versions have both a tag and a published release; v1.2.1
-has a tag but no published release (see the 1.2.1 entry).
+has a tag but no published release (see the 1.2.1 entry). v1.4.1 is the same
+case: its tag was pushed before the release workflow finished and that run's
+dependency-audit gate failed, so nothing was signed or published - 1.4.2
+carries the same content plus the dependency fix, and is the release to
+install.
 
-## [1.4.1] - 2027-01-01
+## [1.4.2] - 2027-01-01
 
 Requires **AiderDesk 0.88 or newer** (verified on 0.98.0); upgrade older hosts
 before updating broke. See the
-[release notes and upgrade guidance](docs/releases/1.4.1.md).
+[release notes and upgrade guidance](docs/releases/1.4.2.md).
 
 ### Added
 
