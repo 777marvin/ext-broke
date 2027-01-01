@@ -8,7 +8,8 @@
 #   2. checks out the TAGGED commit and builds the byte-stable git archive,
 #   3. checks out protected `main` for the SIGNING script only
 #      (scripts/sign-release.mjs) - the secret never touches tag-controlled
-#      code,
+#      code; the same trusted checkout supplies scripts/release-notes.mjs,
+#      which builds the release body from the tag's release notes,
 #   4. publishes the release only after the `release` environment approval.
 #
 # Duplicate-safe: a replayed/outage tag event refreshes the three signed
@@ -75,6 +76,28 @@ jobs:
           sparse-checkout: |
             scripts
 
+      # The release body comes from the TAGGED tree (docs/releases/<version>.md,
+      # else the matching CHANGELOG section) and the compare link from the last
+      # PUBLISHED release. `gh --generate-notes` produced a "Full Changelog" line
+      # against the previous git tag - which on 1.4.2 was the unpublished v1.4.1,
+      # hiding the whole release. The generator is trusted main code (trusted/)
+      # reading the tag's data, and runs before the signing key is touched.
+      - name: Build the release notes from the tagged tree (trusted main code)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '.[].tag_name' > published-tags.txt \
+            || echo "release-notes: could not list published releases - the compare link will be omitted"
+          node trusted/scripts/release-notes.mjs \
+            --tag "$TAG" \
+            --repo "${{ github.repository }}" \
+            --root . \
+            --published-tags published-tags.txt \
+            --out release-notes.md
+          echo "--- release body (truncated) ---"
+          head -c 600 release-notes.md
+
       - name: Sign SHA256SUMS (script from protected main, not the tag)
         env:
           BROKE_RELEASE_SIGNING_KEY: ${{ secrets.BROKE_RELEASE_SIGNING_KEY }}
@@ -90,6 +113,7 @@ jobs:
               SHA256SUMS \
               SHA256SUMS.sig \
               --clobber
+            gh release edit "${{ inputs.tag }}" --notes-file release-notes.md
           else
             gh release create "${{ inputs.tag }}" \
               "broke-${{ inputs.tag }}.tar.gz" \
@@ -97,5 +121,5 @@ jobs:
               SHA256SUMS.sig \
               --verify-tag \
               --title "${{ inputs.tag }}" \
-              --generate-notes
+              --notes-file release-notes.md
           fi

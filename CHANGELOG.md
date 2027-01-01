@@ -15,6 +15,12 @@ dependency-audit gate failed, so nothing was signed or published - 1.4.2
 carries the same content plus the dependency fix, and is the release to
 install.
 
+## [Unreleased]
+
+### Changed
+
+- The release workflow builds the GitHub release body from the tagged tree - the `## Release notes` section of `docs/releases/<version>.md`, else the matching `## [<version>]` CHANGELOG section - instead of `gh release create --generate-notes`, whose "Full Changelog" line compares against the previous git *tag*. That is how 1.4.2 shipped with an empty body pointing at the unpublished v1.4.1. The compare range now starts at the newest **published** release, relative documentation links are rewritten to tag-pinned GitHub URLs, a replay refreshes the notes via `gh release edit`, and a release with no notes fails the job instead of publishing an empty body. The generator is trusted main code (`scripts/release-notes.mjs`) reading the tag's data; `tests/release-notes.test.ts` pins the extraction, the fallback, the link rewriting and the published-tag selection.
+
 ## [1.4.2] - 2027-01-01
 
 Requires **AiderDesk 0.88 or newer** (verified on 0.98.0); upgrade older hosts
